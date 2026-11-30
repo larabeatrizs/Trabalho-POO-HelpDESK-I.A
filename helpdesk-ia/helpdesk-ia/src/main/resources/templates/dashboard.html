@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('dashboard')}"></nav>
+
+<main class="container pb-5">
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Visão geral do suporte</h1>
+        <form th:action="@{/relatorio}" method="post" class="form-ia">
+            <button class="btn btn-ia"><i class="bi bi-stars"></i> Gerar relatório executivo com IA</button>
+        </form>
+    </div>
+
+    <!-- Indicadores -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="card kpi"><div class="card-body">
+                <div class="text-muted small">Total de tickets</div>
+                <div class="display-6 fw-semibold" th:text="${est.total()}">0</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card kpi"><div class="card-body">
+                <div class="text-muted small">Em aberto</div>
+                <div class="display-6 fw-semibold text-primary" th:text="${est.emAberto()}">0</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card kpi"><div class="card-body">
+                <div class="text-muted small">Resolvidos / fechados</div>
+                <div class="display-6 fw-semibold text-success" th:text="${est.resolvidos()}">0</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card kpi"><div class="card-body">
+                <div class="text-muted small">Prioridade crítica</div>
+                <div class="display-6 fw-semibold text-danger" th:text="${est.criticos()}">0</div>
+            </div></div>
+        </div>
+    </div>
+
+    <!-- Relatório da IA -->
+    <div th:if="${relatorio}" class="card border-ia mb-4">
+        <div class="card-header bg-ia-soft"><i class="bi bi-stars"></i> Relatório executivo gerado pela IA</div>
+        <div class="card-body markdown" th:attr="data-markdown=${relatorio}"></div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">Tickets por categoria</div>
+                <div class="card-body">
+                    <div th:each="e : ${est.porCategoria()}" class="mb-2">
+                        <div class="d-flex justify-content-between small">
+                            <a th:href="@{/tickets(categoria=${e.key})}" th:text="${e.key.descricao}">Categoria</a>
+                            <span th:text="${e.value}">0</span>
+                        </div>
+                        <div class="progress" style="height: 8px">
+                            <div class="progress-bar bg-primary" th:style="'width:' + ${est.percentual(e.value)} + '%'"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3">
+            <div class="card h-100">
+                <div class="card-header">Por prioridade</div>
+                <ul class="list-group list-group-flush">
+                    <li th:each="e : ${est.porPrioridade()}" class="list-group-item d-flex justify-content-between">
+                        <a th:href="@{/tickets(prioridade=${e.key})}"><span class="badge" th:classappend="'text-bg-' + ${e.key.cor}" th:text="${e.key.descricao}"></span></a>
+                        <span th:text="${e.value}"></span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-lg-3">
+            <div class="card h-100">
+                <div class="card-header">Sentimento dos clientes</div>
+                <ul class="list-group list-group-flush">
+                    <li th:each="e : ${est.porSentimento()}" class="list-group-item d-flex justify-content-between">
+                        <span><span th:text="${e.key.emoji}"></span> <span th:text="${e.key.descricao}"></span></span>
+                        <span th:text="${e.value}"></span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-4">
+        <div class="card-header">Tickets recentes</div>
+        <div th:replace="~{fragments/tabela-tickets :: tabela(${recentes})}"></div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

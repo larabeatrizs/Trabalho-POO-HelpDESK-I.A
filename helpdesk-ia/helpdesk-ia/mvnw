@@ -1,0 +1,33 @@
+#!/bin/sh
+# Maven Wrapper simplificado: baixa o Maven automaticamente na primeira execução.
+# Só é preciso ter o Java instalado. Uso: ./mvnw spring-boot:run
+set -e
+BASEDIR=$(cd "$(dirname "$0")" && pwd)
+PROPS="$BASEDIR/.mvn/wrapper/maven-wrapper.properties"
+URL=$(sed -n 's/^distributionUrl=//p' "$PROPS" | tr -d '\r')
+NAME=$(basename "$URL" -bin.zip)
+DEST="${MAVEN_USER_HOME:-$HOME/.m2}/wrapper/dists/$NAME"
+MVN="$DEST/$NAME/bin/mvn"
+
+if [ ! -f "$MVN" ]; then
+  echo "Baixando $NAME (apenas na primeira vez)..."
+  mkdir -p "$DEST"
+  ZIP="$DEST/download.zip"
+  if command -v curl >/dev/null 2>&1; then
+    curl -fsSL -o "$ZIP" "$URL"
+  elif command -v wget >/dev/null 2>&1; then
+    wget -q -O "$ZIP" "$URL"
+  else
+    echo "Erro: é preciso ter curl ou wget para baixar o Maven." >&2
+    exit 1
+  fi
+  if command -v unzip >/dev/null 2>&1; then
+    unzip -q -o "$ZIP" -d "$DEST"
+  else
+    (cd "$DEST" && jar xf "$ZIP")
+  fi
+  rm -f "$ZIP"
+fi
+chmod +x "$MVN"
+cd "$BASEDIR"
+exec "$MVN" "$@"

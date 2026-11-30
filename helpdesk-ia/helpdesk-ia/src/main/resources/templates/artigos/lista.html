@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Base de conhecimento')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('artigos')}"></nav>
+
+<main class="container pb-5">
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <div>
+            <h1 class="h3 mb-0">Base de conhecimento</h1>
+            <p class="text-muted small mb-0">A IA consulta estes artigos para redigir as respostas aos clientes.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <form class="d-flex" method="get" th:action="@{/artigos}">
+                <input name="q" th:value="${q}" class="form-control form-control-sm" placeholder="Pesquisar...">
+            </form>
+            <a class="btn btn-primary btn-sm" th:href="@{/artigos/novo}"><i class="bi bi-plus-lg"></i> Novo artigo</a>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6 col-lg-4" th:each="a : ${artigos}">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="badge text-bg-light border" th:text="${a.categoria.descricao}"></span>
+                        <span th:if="${a.geradoPorIa}" class="badge bg-ia" title="Gerado pela IA a partir de um ticket"><i class="bi bi-stars"></i> IA</span>
+                    </div>
+                    <h2 class="h6" th:text="${a.titulo}"></h2>
+                    <p class="small text-muted mb-0 resumo-artigo" th:text="${a.conteudo}"></p>
+                </div>
+                <div class="card-footer bg-white d-flex justify-content-between">
+                    <a class="btn btn-sm btn-outline-primary" th:href="@{/artigos/{id}/editar(id=${a.id})}"><i class="bi bi-pencil"></i> Abrir</a>
+                    <form th:action="@{/artigos/{id}/excluir(id=${a.id})}" method="post" onsubmit="return confirm('Excluir este artigo?')">
+                        <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 text-center text-muted py-5" th:if="${#lists.isEmpty(artigos)}">Nenhum artigo encontrado.</div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Artigo')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('artigos')}"></nav>
+
+<main class="container pb-5" style="max-width: 860px">
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <a th:href="@{/artigos}" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Voltar</a>
+    <h1 class="h3 mt-2" th:text="${artigo.id == null} ? 'Novo artigo' : 'Editar artigo'">Artigo</h1>
+    <p th:if="${artigo.geradoPorIa}" class="small text-muted">
+        <i class="bi bi-stars"></i> Gerado pela IA a partir do
+        <a th:href="@{/tickets/{id}(id=${artigo.ticketOrigemId})}">ticket #<span th:text="${artigo.ticketOrigemId}"></span></a>. Revise antes de publicar.
+    </p>
+
+    <form th:action="@{/artigos}" th:object="${artigo}" method="post" class="card card-body">
+        <input type="hidden" th:field="*{id}">
+        <div class="mb-3">
+            <label class="form-label">Título</label>
+            <input th:field="*{titulo}" class="form-control" th:classappend="${#fields.hasErrors('titulo')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{titulo}"></div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Categoria</label>
+            <select th:field="*{categoria}" class="form-select" th:classappend="${#fields.hasErrors('categoria')} ? 'is-invalid'">
+                <option value="">Selecione...</option>
+                <option th:each="c : ${categoriaList}" th:value="${c}" th:text="${c.descricao}"></option>
+            </select>
+            <div class="invalid-feedback" th:errors="*{categoria}"></div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Conteúdo <span class="text-muted small">(Markdown permitido)</span></label>
+            <textarea th:field="*{conteudo}" rows="14" class="form-control font-monospace small" th:classappend="${#fields.hasErrors('conteudo')} ? 'is-invalid'"></textarea>
+            <div class="invalid-feedback" th:errors="*{conteudo}"></div>
+        </div>
+        <div class="d-flex justify-content-end gap-2">
+            <a th:href="@{/artigos}" class="btn btn-outline-secondary">Cancelar</a>
+            <button class="btn btn-primary"><i class="bi bi-save"></i> Salvar</button>
+        </div>
+    </form>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

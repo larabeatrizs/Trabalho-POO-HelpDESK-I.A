@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Ticket #' + ${ticket.id})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('tickets')}"></nav>
+
+<main class="container pb-5">
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <a th:href="@{/tickets}" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Voltar para tickets</a>
+    <div class="d-flex flex-wrap justify-content-between align-items-start mt-2 mb-3 gap-2">
+        <div>
+            <h1 class="h3 mb-1"><span class="text-muted">#<span th:text="${ticket.id}"></span></span> <span th:text="${ticket.titulo}"></span></h1>
+            <div class="text-muted small">
+                <i class="bi bi-person"></i> <span th:text="${ticket.cliente}"></span> &lt;<span th:text="${ticket.email}"></span>&gt;
+                · aberto em <span th:text="${#temporals.format(ticket.criadoEm, 'dd/MM/yyyy HH:mm')}"></span>
+            </div>
+        </div>
+        <span class="badge fs-6" th:classappend="'text-bg-' + ${ticket.status.cor}" th:text="${ticket.status.descricao}"></span>
+    </div>
+
+    <div class="row g-4">
+        <!-- Coluna principal -->
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header">Descrição do cliente</div>
+                <div class="card-body" style="white-space: pre-wrap" th:text="${ticket.descricao}"></div>
+            </div>
+
+            <div class="card border-ia mb-4" id="resposta">
+                <div class="card-header bg-ia-soft d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-chat-left-text"></i> Resposta ao cliente</span>
+                    <form th:action="@{/tickets/{id}/sugestao(id=${ticket.id})}" method="post" class="form-ia">
+                        <button class="btn btn-sm btn-ia"><i class="bi bi-stars"></i>
+                            <span th:text="${ticket.respostaSugerida == null} ? 'Gerar resposta com IA' : 'Gerar nova sugestão'"></span></button>
+                    </form>
+                </div>
+                <div class="card-body">
+                    <p class="small text-muted mb-2" th:if="${ticket.respostaSugerida != null}">
+                        <i class="bi bi-info-circle"></i> O texto abaixo foi redigido pela IA usando a base de conhecimento. Revise antes de enviar.
+                    </p>
+                    <form th:action="@{/tickets/{id}/resposta(id=${ticket.id})}" method="post">
+                        <textarea name="respostaFinal" rows="12" class="form-control mb-3"
+                                  placeholder="Escreva a resposta ou clique em 'Gerar resposta com IA'."
+                                  th:text="${ticket.respostaSugerida} ?: ${ticket.respostaFinal}"></textarea>
+                        <div class="d-flex flex-wrap gap-2 align-items-center">
+                            <label class="small text-muted">Alterar status para</label>
+                            <select name="status" class="form-select form-select-sm w-auto">
+                                <option th:each="s : ${statusList}" th:value="${s}" th:text="${s.descricao}"
+                                        th:selected="${s.name() == 'RESOLVIDO'}"></option>
+                            </select>
+                            <button class="btn btn-primary btn-sm ms-auto"><i class="bi bi-check2"></i> Registrar resposta</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card mb-4" th:if="${ticket.respostaFinal != null}">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-envelope-check"></i> Resposta registrada</span>
+                    <form th:action="@{/tickets/{id}/artigo(id=${ticket.id})}" method="post" class="form-ia"
+                          th:if="${ticket.status.name() == 'RESOLVIDO' or ticket.status.name() == 'FECHADO'}">
+                        <button class="btn btn-sm btn-outline-ia"><i class="bi bi-journal-plus"></i> Transformar em artigo com IA</button>
+                    </form>
+                </div>
+                <div class="card-body" style="white-space: pre-wrap" th:text="${ticket.respostaFinal}"></div>
+            </div>
+        </div>
+
+        <!-- Coluna lateral: triagem da IA -->
+        <div class="col-lg-4">
+            <div class="card border-ia mb-4">
+                <div class="card-header bg-ia-soft d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-stars"></i> Triagem da IA</span>
+                    <form th:action="@{/tickets/{id}/triagem(id=${ticket.id})}" method="post" class="form-ia">
+                        <button class="btn btn-sm btn-outline-ia" title="Refazer triagem"><i class="bi bi-arrow-repeat"></i> Refazer</button>
+                    </form>
+                </div>
+                <div class="card-body">
+                    <div th:unless="${ticket.triadoPorIa}" class="alert alert-warning small py-2">
+                        Triagem automática indisponível no momento da abertura. Valores padrão aplicados.
+                    </div>
+                    <dl class="row mb-0 small">
+                        <dt class="col-5">Categoria</dt>
+                        <dd class="col-7" th:text="${ticket.categoria?.descricao} ?: '—'"></dd>
+                        <dt class="col-5">Prioridade</dt>
+                        <dd class="col-7"><span th:if="${ticket.prioridade}" class="badge" th:classappend="'text-bg-' + ${ticket.prioridade.cor}" th:text="${ticket.prioridade.descricao}"></span></dd>
+                        <dt class="col-5">Sentimento</dt>
+                        <dd class="col-7"><span th:text="${ticket.sentimento?.emoji}"></span> <span th:text="${ticket.sentimento?.descricao}"></span></dd>
+                    </dl>
+                    <hr th:if="${ticket.resumoIa}">
+                    <p class="small mb-2" th:if="${ticket.resumoIa}"><strong>Resumo:</strong> <span th:text="${ticket.resumoIa}"></span></p>
+                    <div>
+                        <span th:each="tag : ${ticket.listaTags}" class="badge rounded-pill text-bg-light border me-1" th:text="${tag}"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header"><i class="bi bi-journal-text"></i> Artigos relacionados</div>
+                <ul class="list-group list-group-flush">
+                    <li th:each="a : ${artigosRelacionados}" class="list-group-item small">
+                        <a th:href="@{/artigos/{id}/editar(id=${a.id})}" th:text="${a.titulo}"></a>
+                    </li>
+                    <li th:if="${#lists.isEmpty(artigosRelacionados)}" class="list-group-item small text-muted">Nenhum artigo relacionado.</li>
+                </ul>
+            </div>
+
+            <form th:action="@{/tickets/{id}/excluir(id=${ticket.id})}" method="post"
+                  onsubmit="return confirm('Excluir este ticket?')">
+                <button class="btn btn-outline-danger btn-sm w-100"><i class="bi bi-trash"></i> Excluir ticket</button>
+            </form>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

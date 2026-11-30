@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Erro')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('')}"></nav>
+<main class="container text-center py-5">
+    <i class="bi bi-emoji-frown display-1 text-muted"></i>
+    <h1 class="h4 mt-3" th:text="${mensagem} ?: 'Algo deu errado.'">Algo deu errado.</h1>
+    <a th:href="@{/}" class="btn btn-primary mt-3">Voltar ao início</a>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
